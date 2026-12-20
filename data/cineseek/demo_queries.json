@@ -1,0 +1,37 @@
+[
+  {
+    "label": "Time Travel Paradox",
+    "query": "time travel AND paradox",
+    "recommended_model": "vsm"
+  },
+  {
+    "label": "Robot Stranded Planet",
+    "query": "robot stranded planet",
+    "recommended_model": "vsm"
+  },
+  {
+    "label": "Bank Heist (No Comedy)",
+    "query": "heist AND bank NOT comedy",
+    "recommended_model": "fuzzy"
+  },
+  {
+    "label": "Alien Invasion Earth",
+    "query": "alien invasion earth",
+    "recommended_model": "vsm"
+  },
+  {
+    "label": "Detective Murder Mystery",
+    "query": "detective murder mystery",
+    "recommended_model": "vsm"
+  },
+  {
+    "label": "Dream or Memory (No Horror)",
+    "query": "dream OR memory NOT horror",
+    "recommended_model": "fuzzy"
+  },
+  {
+    "label": "AI in Space",
+    "query": "artificial intelligence space",
+    "recommended_model": "vsm"
+  }
+]
