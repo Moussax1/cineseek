@@ -6,4 +6,4 @@ frontend/node_modules/
 frontend/dist/
 data/nltk_data/
 .superpowers/
-graphify-out/cache/
+graphify-out/
