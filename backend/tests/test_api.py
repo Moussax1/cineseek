@@ -161,3 +161,62 @@ def test_live_custom_evaluate_cranfield_batch_and_png_export():
         assert batch.status_code == 200
         assert len(batch.json()["series"]) == 3
         client.post("/api/corpora/select", json={"corpus_id": "cineseek"})
+
+
+def test_index_cache_and_invalidation():
+    from backend.app.ir.corpus_store import store
+
+    with TestClient(app) as client:
+        client.post(
+            "/api/corpora/select",
+            json={"corpus_id": "td_revision", "config": {"use_stopwords": True, "normalization": "porter"}},
+        )
+        porter_idx_1 = store.get_active_index()
+
+        client.post(
+            "/api/index/rebuild",
+            json={"use_stopwords": True, "normalization": "lemmatize"},
+        )
+        lemma_idx = store.get_active_index()
+        assert lemma_idx is not porter_idx_1
+
+        client.post(
+            "/api/index/rebuild",
+            json={"use_stopwords": True, "normalization": "porter"},
+        )
+        porter_idx_2 = store.get_active_index()
+        assert porter_idx_2 is porter_idx_1
+
+        # Upload invalidates custom corpus cache so new docs are immediately searchable
+        up1 = client.post(
+            "/api/corpora/upload",
+            files=[
+                ("files", ("alpha.txt", b"uniquealpha telescope nebula", "text/plain")),
+                ("files", ("spacer.txt", b"ordinary filler words here", "text/plain")),
+            ],
+        )
+        assert up1.status_code == 200
+        s1 = client.post("/api/search", json={"query": "uniquealpha", "model": "vsm"})
+        assert s1.status_code == 200
+        assert s1.json()["results_by_model"]["vsm"]["total_hits"] == 1
+
+        up2 = client.post(
+            "/api/corpora/upload",
+            files=[
+                ("files", ("beta.txt", b"uniquebeta galaxy quasar", "text/plain")),
+                ("files", ("spacer2.txt", b"another filler document here", "text/plain")),
+            ],
+        )
+        assert up2.status_code == 200
+        s2 = client.post("/api/search", json={"query": "uniquebeta", "model": "vsm"})
+        assert s2.status_code == 200
+        assert s2.json()["results_by_model"]["vsm"]["total_hits"] == 1
+        s_old = client.post("/api/search", json={"query": "uniquealpha", "model": "vsm"})
+        assert s_old.status_code == 200
+        assert s_old.json()["results_by_model"]["vsm"]["total_hits"] == 0
+
+        # Restore default cineseek + porter
+        client.post(
+            "/api/corpora/select",
+            json={"corpus_id": "cineseek", "config": {"use_stopwords": True, "normalization": "porter"}},
+        )

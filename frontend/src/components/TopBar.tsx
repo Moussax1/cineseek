@@ -1,8 +1,9 @@
-import React, { useRef } from "react";
-import { Plus, Upload } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ChevronDown, Loader2, Moon, Plus, SlidersHorizontal, Sun, Upload } from "lucide-react";
 import type { CorpusSummary, IndexConfig, NormalizationMode } from "../types/ir";
 
 export type ActiveTab = "search" | "index" | "evaluate";
+export type ThemeMode = "dark" | "light";
 
 interface TopBarProps {
   activeTab: ActiveTab;
@@ -19,6 +20,8 @@ interface TopBarProps {
   onOpenImdbImport: () => void;
   imdbOpen?: boolean;
   onConfigChange: (next: IndexConfig) => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -36,13 +39,17 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenImdbImport,
   imdbOpen = false,
   onConfigChange,
+  theme,
+  onToggleTheme,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+  const [popoverOpen, setPopoverOpen] = useState(false);
 
   const tabs: { id: ActiveTab; label: string }[] = [
-    { id: "search", label: "Search & Models" },
-    { id: "index", label: "Indexing Lab" },
-    { id: "evaluate", label: "Evaluation Lab" },
+    { id: "search", label: "Search" },
+    { id: "index", label: "Index Lab" },
+    { id: "evaluate", label: "Evaluate" },
   ];
 
   const norms: { id: NormalizationMode; label: string }[] = [
@@ -51,44 +58,53 @@ export const TopBar: React.FC<TopBarProps> = ({
     { id: "lemmatize", label: "Lemma" },
   ];
 
+  const activeCorpus = corpora.find((c) => c.id === activeCorpusId);
+  const activeCorpusName = activeCorpus ? activeCorpus.name : activeCorpusId;
+  const activeNormLabel =
+    norms.find((n) => n.id === config.normalization)?.label ?? config.normalization;
+
+  useEffect(() => {
+    if (!popoverOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
+        setPopoverOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPopoverOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [popoverOpen]);
+
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E6E1D6] bg-white">
-      {/* Tier 1: Main Bar */}
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] text-[#C84B31]">
-            {/* Minimal archival film-frame SVG mark */}
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            >
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <line x1="7" y1="4" x2="7" y2="20" />
-              <line x1="17" y1="4" x2="17" y2="20" />
-              <line x1="3" y1="9" x2="7" y2="9" />
-              <line x1="3" y1="15" x2="7" y2="15" />
-              <line x1="17" y1="9" x2="21" y2="9" />
-              <line x1="17" y1="15" x2="21" y2="15" />
-              <circle cx="12" cy="12" r="2.2" />
-            </svg>
-          </div>
-          <div>
-            <h1 className="font-editorial text-xl leading-none font-semibold tracking-tight text-[#181715]">
-              CineSeek
-            </h1>
-            <p className="mt-1 text-[11px] font-medium text-[#625D55]">
-              Film Archive & IR Workbench
-            </p>
-          </div>
+    <header className="sticky top-0 z-30 h-14 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-xl">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
+        {/* Left: Cinema aperture mark + serif CineSeek wordmark */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <img
+            src="/cineseek-mark.png"
+            alt="CineSeek"
+            className="h-7 w-7 shrink-0 object-contain"
+          />
+          <span className="font-editorial text-xl leading-none font-semibold tracking-tight text-[var(--ink-primary)]">
+            CineSeek
+          </span>
         </div>
 
+        {/* Center: Floating segmented nav */}
         <nav
           aria-label="Workbench sections"
-          className="order-3 flex w-full items-center justify-center gap-1 rounded-lg border border-[#E6E1D6] bg-[#F6F4EF] p-1 md:order-2 md:w-auto"
+          className="hidden items-center gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5 md:flex"
         >
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
@@ -96,11 +112,12 @@ export const TopBar: React.FC<TopBarProps> = ({
               <button
                 key={tab.id}
                 type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => onTabChange(tab.id)}
-                className={`ux-press min-h-[38px] flex-1 rounded-md px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C84B31] md:flex-initial sm:text-sm ${
+                className={`ux-press rounded-full px-3.5 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)] ${
                   active
-                    ? "bg-[#C84B31] text-white shadow-2xs"
-                    : "text-[#625D55] hover:bg-white/70 hover:text-[#181715]"
+                    ? "bg-[var(--accent-ember)] text-[var(--ink-on-ember)]"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 {tab.label}
@@ -109,46 +126,207 @@ export const TopBar: React.FC<TopBarProps> = ({
           })}
         </nav>
 
-        <div className="order-2 flex flex-wrap items-center gap-2 md:order-3">
-          <label htmlFor="corpus-select" className="sr-only">
-            Active corpus
-          </label>
-          <select
-            id="corpus-select"
-            disabled={busy}
-            value={activeCorpusId}
-            onChange={(e) => onSelectCorpus(e.target.value)}
-            className="min-h-[38px] rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-1.5 text-xs font-semibold text-[#181715] focus:border-[#C84B31] focus:outline-none disabled:opacity-60"
-          >
-            {corpora.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.doc_count})
-              </option>
-            ))}
-          </select>
+        {/* Right: Pipeline & Corpus popover trigger + IMDb + Theme toggle */}
+        <div className="flex shrink-0 items-center gap-2">
+          <div ref={popoverRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setPopoverOpen((open) => !open)}
+              aria-expanded={popoverOpen}
+              aria-haspopup="dialog"
+              aria-controls="pipeline-corpus-popover"
+              className="ux-press inline-flex h-8 max-w-[260px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)] sm:max-w-none"
+            >
+              {busy ? (
+                <Loader2
+                  className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--accent-teal)]"
+                  aria-hidden="true"
+                />
+              ) : (
+                <SlidersHorizontal
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--accent-teal)]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="truncate font-mono text-[11px] tabular-nums">
+                {busy
+                  ? "Indexing..."
+                  : `${activeCorpusName} (${docCount.toLocaleString()}) · ${activeNormLabel} · ${Math.round(buildMs)}ms`}
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 shrink-0 text-[var(--ink-secondary)] transition-transform duration-150 ${
+                  popoverOpen ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </button>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".txt"
-            multiple
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files && e.target.files.length > 0) {
-                onUploadFiles(e.target.files);
-                e.target.value = "";
-              }
-            }}
-          />
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => fileInputRef.current?.click()}
-            className="ux-press inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E6E1D6] bg-white px-3 py-1.5 text-xs font-semibold text-[#181715] hover:bg-[#FAF8F4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C84B31] disabled:opacity-60"
-          >
-            <Upload className="h-3.5 w-3.5 text-[#625D55]" aria-hidden="true" />
-            + Upload .txt
-          </button>
+            {popoverOpen && (
+              <div
+                id="pipeline-corpus-popover"
+                role="dialog"
+                aria-label="Pipeline and Corpus controls"
+                className="ux-enter fixed inset-x-4 top-[60px] z-40 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-popover)] p-4 shadow-[var(--shadow-popover)] backdrop-blur-xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-80"
+              >
+                {/* Corpus section */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
+                      Corpus
+                    </span>
+                    <span className="font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
+                      |C| <strong className="text-[var(--ink-primary)]">{docCount.toLocaleString()}</strong>
+                      {" · "}
+                      |V| <strong className="text-[var(--ink-primary)]">{vocabSize.toLocaleString()}</strong>
+                    </span>
+                  </div>
+
+                  <label htmlFor="corpus-select" className="sr-only">
+                    Active corpus
+                  </label>
+                  <select
+                    id="corpus-select"
+                    disabled={busy}
+                    value={activeCorpusId}
+                    onChange={(e) => onSelectCorpus(e.target.value)}
+                    className="h-9 w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none disabled:opacity-60"
+                  >
+                    {corpora.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.doc_count.toLocaleString()})
+                      </option>
+                    ))}
+                  </select>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".txt"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files.length > 0) {
+                        onUploadFiles(e.target.files);
+                        e.target.value = "";
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="ux-press inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)] disabled:opacity-60"
+                  >
+                    <Upload className="h-3.5 w-3.5 text-[var(--ink-secondary)]" aria-hidden="true" />
+                    + Upload .txt
+                  </button>
+                </div>
+
+                <div className="my-3.5 border-t border-[var(--border-hairline)]" />
+
+                {/* Ch. 2 Pipeline controls */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
+                      Ch. 2 Pipeline
+                    </span>
+                    <span className="font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
+                      {buildMs.toFixed(1)} ms
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--ink-primary)]">
+                      <input
+                        type="checkbox"
+                        disabled={busy}
+                        checked={config.use_stopwords}
+                        onChange={(e) =>
+                          onConfigChange({ ...config, use_stopwords: e.target.checked })
+                        }
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent-teal)]"
+                      />
+                      Stopwords
+                    </label>
+
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <label htmlFor="max-df-select" className="font-medium text-[var(--ink-secondary)]">
+                        Max DF
+                      </label>
+                      <select
+                        id="max-df-select"
+                        disabled={busy}
+                        value={config.max_df_ratio === null ? "" : String(config.max_df_ratio)}
+                        onChange={(e) =>
+                          onConfigChange({
+                            ...config,
+                            max_df_ratio: e.target.value === "" ? null : Number(e.target.value),
+                          })
+                        }
+                        className="h-7 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 font-mono text-xs text-[var(--ink-primary)] tabular-nums focus:border-[var(--accent-teal)] focus:outline-none"
+                      >
+                        <option value="">Off</option>
+                        <option value="0.8">80%</option>
+                        <option value="0.5">50%</option>
+                        <option value="0.3">30%</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div
+                    className="grid grid-cols-3 gap-0.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
+                    role="group"
+                    aria-label="Normalization mode"
+                  >
+                    {norms.map((n) => {
+                      const active = config.normalization === n.id;
+                      return (
+                        <button
+                          key={n.id}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => onConfigChange({ ...config, normalization: n.id })}
+                          className={`ux-press h-7 rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-teal)] ${
+                            active
+                              ? "bg-[var(--accent-teal)] text-[var(--ink-on-teal)]"
+                              : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                          }`}
+                        >
+                          {n.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Mobile section switcher inside popover */}
+                <div className="mt-3.5 border-t border-[var(--border-hairline)] pt-3 md:hidden">
+                  <div className="grid grid-cols-3 gap-1">
+                    {tabs.map((tab) => {
+                      const active = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            onTabChange(tab.id);
+                            setPopoverOpen(false);
+                          }}
+                          className={`ux-press rounded-md py-1.5 text-xs font-semibold ${
+                            active
+                              ? "bg-[var(--accent-ember)] text-[var(--ink-on-ember)]"
+                              : "bg-[var(--bg-surface)] text-[var(--ink-secondary)]"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
@@ -157,102 +335,25 @@ export const TopBar: React.FC<TopBarProps> = ({
             aria-haspopup="dialog"
             aria-expanded={imdbOpen}
             title="Import a film from an IMDb link or ID"
-            className="ux-press group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#181715] bg-[#181715] px-3 py-1.5 text-xs font-semibold text-[#FAF8F4] shadow-2xs hover:border-[#2C2A26] hover:bg-[#2C2A26] hover:shadow-sm active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C84B31] disabled:opacity-55 disabled:shadow-none sm:min-h-[38px]"
+            className="ux-press inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--accent-amber)] px-2.5 text-xs font-bold text-[var(--ink-on-amber)] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber)] disabled:opacity-55"
           >
-            <Plus
-              className="h-3.5 w-3.5 shrink-0 text-[#F5C518] transition-transform duration-150 ease-[var(--ease-out-expo)] group-hover:rotate-90 group-disabled:rotate-0"
-              aria-hidden="true"
-            />
-            <span className="sr-only">Add </span>
-            <span className="rounded-[4px] bg-[#F5C518] px-1.5 py-[1px] font-mono text-[10px] leading-tight font-bold tracking-tight text-[#181715]">
-              IMDb
-            </span>
-            <span>Film</span>
+            <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="font-mono text-[11px] tracking-tight">IMDb</span>
           </button>
-        </div>
-      </div>
 
-      {/* Tier 2: Compact Ch. 2 Pipeline Ribbon */}
-      <div className="border-t border-[#E6E1D6] bg-[#FAF8F4]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="text-[11px] font-semibold tracking-wider text-[#625D55] uppercase">
-              Ch. 2 Pipeline
-            </span>
-
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#181715]">
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={config.use_stopwords}
-                onChange={(e) =>
-                  onConfigChange({ ...config, use_stopwords: e.target.checked })
-                }
-                className="h-4 w-4 rounded border-[#D6CFC2] accent-[#1F6E6C]"
-              />
-              Stopwords
-            </label>
-
-            <div className="flex items-center gap-1.5 text-xs">
-              <label htmlFor="max-df-select" className="font-medium text-[#625D55]">
-                Max DF:
-              </label>
-              <select
-                id="max-df-select"
-                disabled={busy}
-                value={config.max_df_ratio === null ? "" : String(config.max_df_ratio)}
-                onChange={(e) =>
-                  onConfigChange({
-                    ...config,
-                    max_df_ratio: e.target.value === "" ? null : Number(e.target.value),
-                  })
-                }
-                className="min-h-[30px] rounded-md border border-[#E6E1D6] bg-white py-0.5 pl-2 pr-7 font-mono text-xs text-[#181715] focus:border-[#1F6E6C] focus:outline-none"
-              >
-                <option value="">Off</option>
-                <option value="0.8">80%</option>
-                <option value="0.5">50%</option>
-                <option value="0.3">30%</option>
-              </select>
-            </div>
-
-            <div
-              className="flex items-center gap-0.5 rounded-md border border-[#E6E1D6] bg-white p-0.5"
-              role="group"
-              aria-label="Normalization mode"
-            >
-              {norms.map((n) => {
-                const active = config.normalization === n.id;
-                return (
-                  <button
-                    key={n.id}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => onConfigChange({ ...config, normalization: n.id })}
-                    className={`ux-press min-h-[26px] rounded px-2.5 py-0.5 text-xs font-medium ${
-                      active
-                        ? "bg-[#1F6E6C] text-white"
-                        : "text-[#625D55] hover:text-[#181715]"
-                    }`}
-                  >
-                    {n.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 font-mono text-[11px] text-[#625D55] tabular-nums">
-            <span className="rounded border border-[#E6E1D6] bg-white px-2 py-0.5">
-              |C| <strong className="text-[#181715]">{docCount.toLocaleString()}</strong>
-            </span>
-            <span className="rounded border border-[#E6E1D6] bg-white px-2 py-0.5">
-              |V| <strong className="text-[#181715]">{vocabSize.toLocaleString()}</strong>
-            </span>
-            <span className="rounded border border-[#E6E1D6] bg-white px-2 py-0.5">
-              <strong className="text-[#181715]">{buildMs.toFixed(1)}</strong> ms
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="ux-press inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)]"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
     </header>

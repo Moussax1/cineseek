@@ -73,20 +73,20 @@ export const IndexTab: React.FC<IndexTabProps> = ({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-[#E6E1D6] bg-white p-4 sm:p-5">
+      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-editorial text-base font-semibold text-[#181715]">
+            <h2 className="font-editorial text-base font-semibold text-[var(--ink-primary)]">
               Ch. 2 Visual 5-Step Indexing Pipeline
             </h2>
-            <p className="text-xs text-[#625D55]">
+            <p className="text-xs text-[var(--ink-secondary)]">
               Active settings: Stopwords {config.use_stopwords ? "On" : "Off"} · Normalization: {config.normalization}
             </p>
           </div>
           <button
             type="button"
             onClick={() => void runTrace()}
-            className="ux-press min-h-[36px] rounded-lg bg-[#C84B31] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#AD3D25]"
+            className="ux-press min-h-[36px] rounded-xl bg-[var(--accent-ember)] px-4 py-1.5 text-xs font-semibold text-[var(--ink-on-ember)] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)]"
           >
             Trace Text
           </button>
@@ -97,79 +97,115 @@ export const IndexTab: React.FC<IndexTabProps> = ({
           value={sampleText}
           onChange={(e) => setSampleText(e.target.value)}
           aria-label="Sample English text to trace"
-          className="mt-3 w-full rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] p-2.5 text-sm text-[#181715] focus:border-[#C84B31] focus:bg-white focus:outline-none"
+          className="mt-3 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/70 focus:border-[var(--accent-ember)] focus:outline-none"
         />
 
         {traceError && (
-          <p className="mt-2 text-xs text-[#8F2E1A]">{traceError}</p>
+          <p className="mt-2 text-xs text-[var(--accent-ember-ink)]">{traceError}</p>
         )}
 
         {trace && (
           <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
             {/* Step 1: Lexical */}
-            <div className="ux-enter relative rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] p-3" style={{ animationDelay: "0ms" }}>
+            <div
+              className="ux-enter relative flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3.5 backdrop-blur-md"
+              style={{ animationDelay: "0ms" }}
+            >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold text-[#625D55]">
+                <span className="font-mono text-[10.5px] font-semibold tracking-wide text-[var(--ink-secondary)]">
                   01 · LEXICAL
                 </span>
-                <ChevronRight className="hidden h-3.5 w-3.5 text-[#CFC7B8] xl:block" aria-hidden="true" />
+                <ChevronRight
+                  className="hidden h-3.5 w-3.5 text-[var(--ink-secondary)]/60 xl:block"
+                  aria-hidden="true"
+                />
               </div>
-              <p className="mt-1.5 rounded border border-[#E6E1D6] bg-white p-2 font-mono text-[11px] leading-relaxed break-words text-[#181715]">
+              <p className="mt-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5 font-mono text-[11px] leading-relaxed break-words text-[var(--ink-primary)]">
                 {trace.lowercased}
               </p>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 -right-2.5 hidden h-px w-2 bg-[var(--border-strong)] xl:block"
+              />
             </div>
 
             {/* Step 2: Tokenization */}
-            <div className="ux-enter relative rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] p-3" style={{ animationDelay: "40ms" }}>
+            <div
+              className="ux-enter relative flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3.5 backdrop-blur-md"
+              style={{ animationDelay: "40ms" }}
+            >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold text-[#625D55]">
+                <span className="font-mono text-[10.5px] font-semibold tracking-wide text-[var(--ink-secondary)] tabular-nums">
                   02 · TOKENS ({trace.raw_tokens.length})
                 </span>
-                <ChevronRight className="hidden h-3.5 w-3.5 text-[#CFC7B8] xl:block" aria-hidden="true" />
+                <ChevronRight
+                  className="hidden h-3.5 w-3.5 text-[var(--ink-secondary)]/60 xl:block"
+                  aria-hidden="true"
+                />
               </div>
               <div className="mt-2 flex flex-wrap gap-1 font-mono text-[11px]">
                 {trace.raw_tokens.map((t, i) => (
                   <span
                     key={i}
-                    className="rounded border border-[#E6E1D6] bg-white px-1.5 py-0.5 text-[#181715]"
+                    className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[var(--ink-primary)]"
                   >
                     {t}
                   </span>
                 ))}
               </div>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 -right-2.5 hidden h-px w-2 bg-[var(--border-strong)] xl:block"
+              />
             </div>
 
             {/* Step 3: Stopwords */}
-            <div className="ux-enter relative rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] p-3" style={{ animationDelay: "80ms" }}>
+            <div
+              className="ux-enter relative flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3.5 backdrop-blur-md"
+              style={{ animationDelay: "80ms" }}
+            >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold text-[#625D55]">
+                <span className="font-mono text-[10.5px] font-semibold tracking-wide text-[var(--ink-secondary)] tabular-nums">
                   03 · STOPWORDS (-{trace.removed_stopwords.length})
                 </span>
-                <ChevronRight className="hidden h-3.5 w-3.5 text-[#CFC7B8] xl:block" aria-hidden="true" />
+                <ChevronRight
+                  className="hidden h-3.5 w-3.5 text-[var(--ink-secondary)]/60 xl:block"
+                  aria-hidden="true"
+                />
               </div>
               <div className="mt-2 flex flex-wrap gap-1 font-mono text-[11px]">
                 {trace.removed_stopwords.length === 0 ? (
-                  <span className="text-[#625D55]">None removed</span>
+                  <span className="text-[var(--ink-secondary)]">None removed</span>
                 ) : (
                   trace.removed_stopwords.map((t, i) => (
                     <span
                       key={i}
-                      className="rounded border border-[#C84B31]/25 bg-[#FDF0ED] px-1.5 py-0.5 text-[#8F2E1A] line-through"
+                      className="rounded-md border border-[var(--accent-ember-border)] bg-[var(--accent-ember-soft)] px-1.5 py-0.5 text-[var(--accent-ember-ink)] line-through opacity-85"
                     >
                       {t}
                     </span>
                   ))
                 )}
               </div>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 -right-2.5 hidden h-px w-2 bg-[var(--border-strong)] xl:block"
+              />
             </div>
 
             {/* Step 4: Normalization */}
-            <div className="ux-enter relative rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] p-3" style={{ animationDelay: "120ms" }}>
+            <div
+              className="ux-enter relative flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3.5 backdrop-blur-md"
+              style={{ animationDelay: "120ms" }}
+            >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold text-[#625D55]">
+                <span className="font-mono text-[10.5px] font-semibold tracking-wide text-[var(--ink-secondary)]">
                   04 · {trace.config.normalization.toUpperCase()}
                 </span>
-                <ChevronRight className="hidden h-3.5 w-3.5 text-[#CFC7B8] xl:block" aria-hidden="true" />
+                <ChevronRight
+                  className="hidden h-3.5 w-3.5 text-[var(--ink-secondary)]/60 xl:block"
+                  aria-hidden="true"
+                />
               </div>
               <div className="mt-2 flex flex-wrap gap-1 font-mono text-[11px]">
                 {trace.normalized.map((t, i) => {
@@ -179,10 +215,10 @@ export const IndexTab: React.FC<IndexTabProps> = ({
                     <span
                       key={i}
                       title={changed ? `${orig} -> ${t}` : t}
-                      className={`rounded border px-1.5 py-0.5 ${
+                      className={`rounded-md border px-1.5 py-0.5 ${
                         changed
-                          ? "border-[#1F6E6C]/35 bg-[#EFF7F6] font-semibold text-[#144D4B]"
-                          : "border-[#E6E1D6] bg-white text-[#181715]"
+                          ? "border-[var(--accent-teal-border)] bg-[var(--accent-teal-soft)] font-semibold text-[var(--accent-teal-ink)]"
+                          : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
                       }`}
                     >
                       {t}
@@ -190,20 +226,27 @@ export const IndexTab: React.FC<IndexTabProps> = ({
                   );
                 })}
               </div>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 -right-2.5 hidden h-px w-2 bg-[var(--border-strong)] xl:block"
+              />
             </div>
 
             {/* Step 5: TF Map */}
-            <div className="ux-enter rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] p-3" style={{ animationDelay: "160ms" }}>
-              <div className="font-mono text-[11px] font-semibold text-[#625D55]">
+            <div
+              className="ux-enter flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3.5 backdrop-blur-md"
+              style={{ animationDelay: "160ms" }}
+            >
+              <div className="font-mono text-[10.5px] font-semibold tracking-wide text-[var(--ink-secondary)]">
                 05 · WEIGHTING (tf)
               </div>
               <div className="mt-2 flex flex-wrap gap-1 font-mono text-[11px] tabular-nums">
                 {Object.entries(trace.tf_map).map(([term, tf]) => (
                   <span
                     key={term}
-                    className="rounded border border-[#E6E1D6] bg-white px-1.5 py-0.5 text-[#181715]"
+                    className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[var(--ink-primary)]"
                   >
-                    {term}: <strong className="text-[#1F6E6C]">{tf}</strong>
+                    {term}: <strong className="text-[var(--accent-teal-ink)]">{tf}</strong>
                   </span>
                 ))}
               </div>
@@ -213,17 +256,17 @@ export const IndexTab: React.FC<IndexTabProps> = ({
       </section>
 
       {matrix && (
-        <section className="rounded-xl border border-[#E6E1D6] bg-white p-4 sm:p-5">
+        <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-editorial text-base font-semibold text-[#181715]">
+              <h2 className="font-editorial text-base font-semibold text-[var(--ink-primary)]">
                 Document-Term Matrix (Small Corpus: |C| = {matrix.doc_ids.length} &lt;= 25)
               </h2>
-              <p className="text-xs text-[#625D55]">
+              <p className="text-xs text-[var(--ink-secondary)]">
                 Ch. 2 Slide 50: Presence (0/1), Frequency (tf), and TF-IDF Weight matrices
               </p>
             </div>
-            <div className="flex rounded-lg border border-[#E6E1D6] bg-[#F6F4EF] p-0.5 text-xs">
+            <div className="flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5 text-xs">
               {(
                 [
                   { id: "presence", label: "Presence (0/1)" },
@@ -235,10 +278,10 @@ export const IndexTab: React.FC<IndexTabProps> = ({
                   key={m.id}
                   type="button"
                   onClick={() => setMatrixMode(m.id)}
-                  className={`ux-press min-h-[30px] rounded-md px-2.5 py-1 font-semibold ${
+                  className={`ux-press rounded-full px-3 py-1 font-semibold ${
                     matrixMode === m.id
-                      ? "bg-white text-[#181715] shadow-2xs"
-                      : "text-[#625D55] hover:text-[#181715]"
+                      ? "bg-[var(--accent-teal)] text-[var(--ink-on-teal)]"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   {m.label}
@@ -247,27 +290,32 @@ export const IndexTab: React.FC<IndexTabProps> = ({
             </div>
           </div>
 
-          <div className="mt-3 overflow-x-auto rounded-lg border border-[#E6E1D6]">
+          <div className="mt-3 max-h-96 overflow-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
             <table className="w-full text-left text-xs tabular-nums">
-              <thead className="bg-[#FAF8F4] font-mono text-[#625D55]">
+              <thead className="sticky top-0 z-10 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] font-mono text-[var(--ink-secondary)]">
                 <tr>
-                  <th className="px-3 py-2">Doc</th>
+                  <th className="px-3 py-2 font-semibold">Doc</th>
                   {matrix.terms.map((t) => (
-                    <th key={t} className="px-3 py-2">
+                    <th key={t} className="px-3 py-2 font-medium">
                       {t}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0ECE2] font-mono">
+              <tbody className="divide-y divide-[var(--border-hairline)] font-mono">
                 {matrix.doc_ids.map((docId, rIdx) => (
-                  <tr key={docId}>
-                    <td className="px-3 py-2 font-semibold text-[#181715]">{docId}</td>
+                  <tr
+                    key={docId}
+                    className="transition-colors hover:bg-[var(--accent-teal-soft)]/50"
+                  >
+                    <td className="px-3 py-2 font-semibold text-[var(--ink-primary)]">{docId}</td>
                     {matrix[matrixMode][rIdx].map((val, cIdx) => (
                       <td
                         key={cIdx}
-                        className={`px-3 py-2 ${
-                          val > 0 ? "font-semibold text-[#1F6E6C]" : "text-[#A8A196]"
+                        className={`px-3 py-2 transition-colors hover:bg-[var(--accent-teal-soft)] ${
+                          val > 0
+                            ? "font-semibold text-[var(--accent-teal-ink)]"
+                            : "text-[var(--ink-secondary)]/45"
                         }`}
                       >
                         {matrixMode === "tfidf" ? val.toFixed(3) : val}
@@ -282,14 +330,16 @@ export const IndexTab: React.FC<IndexTabProps> = ({
       )}
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E6E1D6] bg-white p-4 lg:col-span-7">
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-editorial text-base font-semibold text-[#181715]">
+              <h2 className="font-editorial text-base font-semibold text-[var(--ink-primary)]">
                 Inverted Index Dictionary
               </h2>
-              <p className="text-xs text-[#625D55] tabular-nums">
-                {termsPage ? `${termsPage.total_terms.toLocaleString()} matching terms` : "Loading..."}
+              <p className="text-xs text-[var(--ink-secondary)] tabular-nums">
+                {termsPage
+                  ? `${termsPage.total_terms.toLocaleString()} matching terms`
+                  : "Loading..."}
               </p>
             </div>
             <input
@@ -301,13 +351,13 @@ export const IndexTab: React.FC<IndexTabProps> = ({
               }}
               placeholder="Filter vocabulary..."
               aria-label="Filter vocabulary"
-              className="min-h-[36px] rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-1 text-xs text-[#181715] focus:border-[#1F6E6C] focus:bg-white focus:outline-none"
+              className="min-h-[36px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/70 focus:border-[var(--accent-teal)] focus:outline-none"
             />
           </div>
 
-          <div className="mt-3 overflow-x-auto rounded-lg border border-[#E6E1D6]">
+          <div className="mt-3 max-h-[460px] overflow-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
             <table className="w-full text-left text-xs tabular-nums">
-              <thead className="bg-[#FAF8F4] text-[#625D55]">
+              <thead className="sticky top-0 z-10 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]">
                 <tr>
                   <th className="px-3 py-2 font-medium">Term</th>
                   <th className="px-3 py-2 font-medium">df</th>
@@ -315,21 +365,27 @@ export const IndexTab: React.FC<IndexTabProps> = ({
                   <th className="px-3 py-2 font-medium">Postings Preview</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0ECE2] font-mono">
+              <tbody className="divide-y divide-[var(--border-hairline)] font-mono">
                 {termsPage?.items.map((item) => {
                   const active = selectedTerm?.term === item.term;
                   return (
                     <tr
                       key={item.term}
                       onClick={() => void api.getTermDetail(item.term).then(setSelectedTerm)}
-                      className={`cursor-pointer transition-colors hover:bg-[#FAF8F4] ${
-                        active ? "bg-[#EFF7F6]" : ""
+                      className={`cursor-pointer transition-colors ${
+                        active
+                          ? "bg-[var(--accent-teal-soft)]"
+                          : "hover:bg-[var(--bg-surface)]/80"
                       }`}
                     >
-                      <td className="px-3 py-2 font-semibold text-[#181715]">{item.term}</td>
-                      <td className="px-3 py-2">{item.df}</td>
-                      <td className="px-3 py-2 text-[#1F6E6C]">{item.idf.toFixed(4)}</td>
-                      <td className="px-3 py-2 text-[#625D55]">
+                      <td className="px-3 py-2 font-semibold text-[var(--ink-primary)]">
+                        {item.term}
+                      </td>
+                      <td className="px-3 py-2 text-[var(--ink-secondary)]">{item.df}</td>
+                      <td className="px-3 py-2 text-[var(--accent-teal-ink)]">
+                        {item.idf.toFixed(4)}
+                      </td>
+                      <td className="px-3 py-2 text-[var(--ink-secondary)]">
                         {item.postings_preview
                           .map((p) => `${p.doc_id}(${p.tf})`)
                           .join(", ")}
@@ -343,23 +399,24 @@ export const IndexTab: React.FC<IndexTabProps> = ({
           </div>
 
           {termsPage && termsPage.total_terms > 30 && (
-            <div className="mt-3 flex items-center justify-between text-xs text-[#625D55]">
+            <div className="mt-3 flex items-center justify-between text-xs text-[var(--ink-secondary)]">
               <button
                 type="button"
                 disabled={offset === 0}
                 onClick={() => setOffset((o) => Math.max(0, o - 30))}
-                className="ux-press min-h-[32px] rounded-md border border-[#E6E1D6] bg-white px-3 py-1 font-medium text-[#181715] disabled:opacity-40"
+                className="ux-press min-h-[32px] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1 font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:opacity-40"
               >
                 Previous
               </button>
               <span className="font-mono tabular-nums">
-                {offset + 1} - {Math.min(offset + 30, termsPage.total_terms)} of {termsPage.total_terms}
+                {offset + 1} - {Math.min(offset + 30, termsPage.total_terms)} of{" "}
+                {termsPage.total_terms}
               </span>
               <button
                 type="button"
                 disabled={offset + 30 >= termsPage.total_terms}
                 onClick={() => setOffset((o) => o + 30)}
-                className="ux-press min-h-[32px] rounded-md border border-[#E6E1D6] bg-white px-3 py-1 font-medium text-[#181715] disabled:opacity-40"
+                className="ux-press min-h-[32px] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1 font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:opacity-40"
               >
                 Next
               </button>
@@ -367,39 +424,47 @@ export const IndexTab: React.FC<IndexTabProps> = ({
           )}
         </div>
 
-        <div className="rounded-xl border border-[#E6E1D6] bg-white p-4 lg:col-span-5">
-          <h2 className="font-editorial text-base font-semibold text-[#181715]">
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md lg:col-span-5">
+          <h2 className="font-editorial text-base font-semibold text-[var(--ink-primary)]">
             Postings List Inspector
           </h2>
           {!selectedTerm ? (
-            <p className="mt-2 text-xs text-[#625D55]">
+            <p className="mt-2 text-xs text-[var(--ink-secondary)]">
               Click any term in the dictionary table to inspect its sorted postings (doc_id, tf, TF-IDF, fuzzy weight).
             </p>
           ) : (
             <div className="mt-3 space-y-3">
-              <div className="flex items-center justify-between rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 font-mono text-xs tabular-nums">
-                <span className="font-semibold text-[#181715]">{selectedTerm.term}</span>
-                <span className="text-[#625D55]">
+              <div className="flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-xs tabular-nums">
+                <span className="font-semibold text-[var(--ink-primary)]">
+                  {selectedTerm.term}
+                </span>
+                <span className="text-[var(--ink-secondary)]">
                   df = {selectedTerm.df} · idf = {selectedTerm.idf.toFixed(4)}
                 </span>
               </div>
-              <div className="max-h-96 overflow-auto rounded-lg border border-[#E6E1D6]">
+              <div className="max-h-[420px] overflow-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
                 <table className="w-full text-left text-xs tabular-nums">
-                  <thead className="sticky top-0 bg-[#FAF8F4] text-[#625D55]">
+                  <thead className="sticky top-0 z-10 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]">
                     <tr>
-                      <th className="px-3 py-2">Doc ID</th>
-                      <th className="px-3 py-2">tf</th>
-                      <th className="px-3 py-2">TF-IDF</th>
-                      <th className="px-3 py-2">Fuzzy w</th>
+                      <th className="px-3 py-2 font-medium">Doc ID</th>
+                      <th className="px-3 py-2 font-medium">tf</th>
+                      <th className="px-3 py-2 font-medium">TF-IDF</th>
+                      <th className="px-3 py-2 font-medium">Fuzzy w</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0ECE2] font-mono">
+                  <tbody className="divide-y divide-[var(--border-hairline)] font-mono">
                     {selectedTerm.postings.map((p) => (
-                      <tr key={p.doc_id}>
-                        <td className="px-3 py-1.5 font-semibold text-[#181715]">{p.doc_id}</td>
-                        <td className="px-3 py-1.5">{p.tf}</td>
-                        <td className="px-3 py-1.5 text-[#1F6E6C]">{p.tfidf.toFixed(4)}</td>
-                        <td className="px-3 py-1.5 text-[#8C580D]">{p.fuzzy_weight.toFixed(4)}</td>
+                      <tr key={p.doc_id} className="hover:bg-[var(--bg-surface)]/80">
+                        <td className="px-3 py-1.5 font-semibold text-[var(--ink-primary)]">
+                          {p.doc_id}
+                        </td>
+                        <td className="px-3 py-1.5 text-[var(--ink-secondary)]">{p.tf}</td>
+                        <td className="px-3 py-1.5 text-[var(--accent-teal-ink)]">
+                          {p.tfidf.toFixed(4)}
+                        </td>
+                        <td className="px-3 py-1.5 text-[var(--accent-amber)]">
+                          {p.fuzzy_weight.toFixed(4)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

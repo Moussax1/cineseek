@@ -7,3 +7,5 @@ frontend/dist/
 data/nltk_data/
 .superpowers/
 graphify-out/
+*.tsbuildinfo
+data/pos_cache.json

@@ -184,27 +184,33 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-xl border border-[#E6E1D6] bg-white p-4 sm:p-5">
+      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1 rounded-lg border border-[#E6E1D6] bg-[#F6F4EF] p-1">
+          <div
+            className="flex flex-wrap gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5"
+            role="tablist"
+            aria-label="Evaluation mode"
+          >
             {(
               [
-                { id: "live_judge", label: "Live Pertinence Utilisateur (CineSeek)" },
-                { id: "cranfield_single", label: "Cranfield Single-Query" },
-                { id: "cranfield_batch", label: "Cranfield Multi-Query Batch" },
+                { id: "live_judge", label: "Live CineSeek Judge" },
+                { id: "cranfield_single", label: "Cranfield Single" },
+                { id: "cranfield_batch", label: "Cranfield Batch" },
               ] as const
             ).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={evalMode === tab.id}
                 onClick={() => {
                   setEvalMode(tab.id);
                   setError(null);
                 }}
-                className={`ux-press min-h-[36px] rounded-md px-3 py-1.5 text-xs font-semibold ${
+                className={`ux-press rounded-full px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)] ${
                   evalMode === tab.id
-                    ? "bg-[#C84B31] text-white shadow-2xs"
-                    : "text-[#625D55] hover:text-[#181715]"
+                    ? "bg-[var(--accent-ember)] text-[var(--ink-on-ember)]"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 {tab.label}
@@ -217,15 +223,15 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="ux-press inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#E6E1D6] bg-white px-3 py-1.5 text-xs font-semibold text-[#181715] hover:bg-[#FAF8F4]"
+                className="ux-press inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
               >
-                <Download className="h-3.5 w-3.5 text-[#625D55]" aria-hidden="true" />
+                <Download className="h-3.5 w-3.5 text-[var(--ink-secondary)]" aria-hidden="true" />
                 Export CSV
               </button>
               <button
                 type="button"
                 onClick={handleExportPng}
-                className="ux-press inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#181715] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2E2C28]"
+                className="ux-press inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-3 text-xs font-semibold text-[var(--bg-canvas)] hover:opacity-90"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Export 300-DPI PNG
@@ -235,9 +241,9 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
         </div>
 
         {evalMode === "live_judge" && (
-          <div className="mt-4 space-y-3 border-t border-[#F0ECE2] pt-4">
-            <p className="text-xs text-[#625D55]">
-              Ch. 1 Sec. 4 & Ch. 4: Query the active corpus ({activeCorpusId}), mark each movie Pertinent or Non Pertinent, and watch Precision, Recall, Noise, Silence, and the 11-point interpolated PR curve update live.
+          <div className="mt-4 space-y-3 border-t border-[var(--border-hairline)] pt-4">
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Ch. 1 Sec. 4 and Ch. 4: Query the active corpus ({activeCorpusId}), mark each movie Pertinent or Non Pertinent, and watch Precision, Recall, Noise, Silence, and the 11-point interpolated PR curve update live.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -245,13 +251,13 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
                 value={liveQuery}
                 onChange={(e) => setLiveQuery(e.target.value)}
                 aria-label="Live evaluation query"
-                className="min-h-[42px] min-w-[240px] flex-1 rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] px-3 text-sm text-[#181715] focus:border-[#C84B31] focus:bg-white focus:outline-none"
+                className="min-h-[42px] min-w-[240px] flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
               />
               <select
                 value={model}
                 onChange={(e) => setModel(e.target.value as RetrievalModel)}
                 aria-label="Model for live judge"
-                className="min-h-[42px] rounded-lg border border-[#E6E1D6] bg-white px-2.5 text-xs font-semibold text-[#181715]"
+                className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
               >
                 <option value="vsm">VSM (TF-IDF Cosine)</option>
                 <option value="fuzzy">Fuzzy Boolean</option>
@@ -267,7 +273,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
                 }}
                 placeholder="Total |P| (optional)"
                 aria-label="Total relevant documents override"
-                className="min-h-[42px] w-36 rounded-lg border border-[#E6E1D6] bg-white px-2.5 font-mono text-xs text-[#181715]"
+                className="min-h-[42px] w-40 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 font-mono text-xs text-[var(--ink-primary)] tabular-nums focus:border-[var(--accent-ember)] focus:outline-none"
               />
               <button
                 type="button"
@@ -276,7 +282,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
                   setJudgedRelevant([]);
                   void runLiveJudge([]);
                 }}
-                className="ux-press min-h-[42px] rounded-lg bg-[#C84B31] px-4 text-xs font-semibold text-white hover:bg-[#AD3D25]"
+                className="ux-press min-h-[42px] rounded-xl bg-[var(--accent-ember)] px-4 text-xs font-semibold text-[var(--ink-on-ember)] hover:brightness-105 disabled:opacity-60"
               >
                 {loading ? "Running..." : "Evaluate Query"}
               </button>
@@ -285,12 +291,12 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
         )}
 
         {evalMode === "cranfield_single" && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#F0ECE2] pt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-4">
             <select
               value={selectedQueryId}
               onChange={(e) => setSelectedQueryId(e.target.value)}
               aria-label="Select Cranfield query"
-              className="min-h-[42px] max-w-xl flex-1 rounded-lg border border-[#E6E1D6] bg-white px-2.5 text-xs text-[#181715]"
+              className="min-h-[42px] max-w-xl flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
             >
               {cranQueries.map((q) => (
                 <option key={q.query_id} value={q.query_id}>
@@ -302,7 +308,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
               value={model}
               onChange={(e) => setModel(e.target.value as RetrievalModel)}
               aria-label="Model for Cranfield single query"
-              className="min-h-[42px] rounded-lg border border-[#E6E1D6] bg-white px-2.5 text-xs font-semibold text-[#181715]"
+              className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
             >
               <option value="vsm">VSM (TF-IDF Cosine)</option>
               <option value="fuzzy">Fuzzy Boolean</option>
@@ -312,7 +318,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
               value={implicitOp}
               onChange={(e) => setImplicitOp(e.target.value as ImplicitOp)}
               aria-label="Implicit operator"
-              className="min-h-[42px] rounded-lg border border-[#E6E1D6] bg-white px-2.5 font-mono text-xs text-[#181715]"
+              className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 font-mono text-xs text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
             >
               <option value="OR">Implicit OR</option>
               <option value="AND">Implicit AND</option>
@@ -321,7 +327,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
               type="button"
               disabled={loading}
               onClick={() => void runCranfieldSingle()}
-              className="min-h-[42px] rounded-lg bg-[#C84B31] px-4 text-xs font-semibold text-white hover:bg-[#AD3D25]"
+              className="ux-press min-h-[42px] rounded-xl bg-[var(--accent-ember)] px-4 text-xs font-semibold text-[var(--ink-on-ember)] hover:brightness-105 disabled:opacity-60"
             >
               {loading ? "Running..." : "Evaluate"}
             </button>
@@ -329,12 +335,12 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
         )}
 
         {evalMode === "cranfield_batch" && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#F0ECE2] pt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-4">
             <select
               value={batchKind}
               onChange={(e) => setBatchKind(e.target.value as "models" | "normalizers")}
               aria-label="Batch comparison axis"
-              className="min-h-[42px] rounded-lg border border-[#E6E1D6] bg-white px-2.5 text-xs font-semibold text-[#181715]"
+              className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
             >
               <option value="models">Compare Models (VSM vs Fuzzy vs Strict Boolean)</option>
               <option value="normalizers">Compare Normalizers (None vs Porter vs Lemma)</option>
@@ -345,7 +351,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
                 value={batchModel}
                 onChange={(e) => setBatchModel(e.target.value as "vsm" | "fuzzy")}
                 aria-label="Model for normalizer comparison"
-                className="min-h-[42px] rounded-lg border border-[#E6E1D6] bg-white px-2.5 text-xs text-[#181715]"
+                className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
               >
                 <option value="vsm">Using VSM</option>
                 <option value="fuzzy">Using Fuzzy Boolean</option>
@@ -356,14 +362,14 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
               value={queryLimit}
               onChange={(e) => setQueryLimit(e.target.value)}
               aria-label="Query sample size"
-              className="min-h-[42px] rounded-lg border border-[#E6E1D6] bg-white px-2.5 text-xs text-[#181715]"
+              className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
             >
               <option value="25">First 25 Queries (Fast)</option>
               <option value="50">First 50 Queries</option>
               <option value="all">All 225 Cranfield Queries</option>
             </select>
 
-            <span className="text-xs text-[#625D55]">
+            <span className="text-xs text-[var(--ink-secondary)]">
               Stopwords: {config.use_stopwords ? "On" : "Off"} · Boolean Implicit: OR
             </span>
 
@@ -371,7 +377,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
               type="button"
               disabled={loading}
               onClick={() => void runCranfieldBatch()}
-              className="min-h-[42px] rounded-lg bg-[#C84B31] px-4 text-xs font-semibold text-white hover:bg-[#AD3D25]"
+              className="ux-press min-h-[42px] rounded-xl bg-[var(--accent-ember)] px-4 text-xs font-semibold text-[var(--ink-on-ember)] hover:brightness-105 disabled:opacity-60"
             >
               {loading ? "Benchmarking..." : "Run Batch Evaluation"}
             </button>
@@ -380,61 +386,73 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
       </section>
 
       {error && (
-        <div className="rounded-xl border border-[#C84B31]/35 bg-[#FDF0ED] p-4 text-sm text-[#8F2E1A]">
+        <div className="rounded-xl border border-[var(--accent-ember-border)] bg-[var(--accent-ember-soft)] p-4 text-sm text-[var(--accent-ember-ink)]">
           {error}
         </div>
       )}
 
-      {/* 4-Card KPI Strip */}
+      {/* 4-Tile Bento KPI Strip */}
       {evalMode !== "cranfield_batch" && singleResult && (
         <section
           aria-label="Evaluation KPIs"
           className="grid grid-cols-2 gap-3 sm:grid-cols-4"
         >
-          <div className="ux-enter rounded-xl border border-[#E6E1D6] bg-white p-4" style={{ animationDelay: "0ms" }}>
-            <div className="text-[11px] font-semibold tracking-wider text-[#625D55] uppercase">
-              Precision (|P ∩ R| / |R|)
+          <div
+            className="ux-enter rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md"
+            style={{ animationDelay: "0ms" }}
+          >
+            <div className="text-[11px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
+              Precision
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-[#1F6E6C] tabular-nums">
+            <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-[var(--accent-teal-ink)] tabular-nums">
               {finalRank ? finalRank.precision.toFixed(3) : "0.000"}
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-[#625D55] tabular-nums">
+            <div className="mt-1 font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
               {singleResult.relevant_retrieved} / {singleResult.retrieved_count} retrieved
             </div>
           </div>
 
-          <div className="ux-enter rounded-xl border border-[#E6E1D6] bg-white p-4" style={{ animationDelay: "40ms" }}>
-            <div className="text-[11px] font-semibold tracking-wider text-[#625D55] uppercase">
-              Recall (|P ∩ R| / |P|)
+          <div
+            className="ux-enter rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md"
+            style={{ animationDelay: "40ms" }}
+          >
+            <div className="text-[11px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
+              Recall
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-[#181715] tabular-nums">
+            <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-[var(--ink-primary)] tabular-nums">
               {finalRank ? finalRank.recall.toFixed(3) : "0.000"}
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-[#625D55] tabular-nums">
+            <div className="mt-1 font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
               {singleResult.relevant_retrieved} / {singleResult.total_relevant} total |P|
             </div>
           </div>
 
-          <div className="ux-enter rounded-xl border border-[#E6E1D6] bg-white p-4" style={{ animationDelay: "80ms" }}>
-            <div className="text-[11px] font-semibold tracking-wider text-[#625D55] uppercase">
-              Noise (1 - Precision)
+          <div
+            className="ux-enter rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md"
+            style={{ animationDelay: "80ms" }}
+          >
+            <div className="text-[11px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
+              Noise
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-[#8C580D] tabular-nums">
+            <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-[var(--accent-amber)] tabular-nums">
               {finalRank ? finalRank.noise.toFixed(3) : "1.000"}
             </div>
-            <div className="mt-0.5 text-[11px] text-[#625D55]">
+            <div className="mt-1 text-[11px] text-[var(--ink-secondary)]">
               Non-relevant fraction in R
             </div>
           </div>
 
-          <div className="ux-enter rounded-xl border border-[#E6E1D6] bg-white p-4" style={{ animationDelay: "120ms" }}>
-            <div className="text-[11px] font-semibold tracking-wider text-[#625D55] uppercase">
+          <div
+            className="ux-enter rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md"
+            style={{ animationDelay: "120ms" }}
+          >
+            <div className="text-[11px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
               Silence / MAP@11
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-[#C84B31] tabular-nums">
+            <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-[var(--accent-ember-ink)] tabular-nums">
               {finalRank ? finalRank.silence.toFixed(3) : "1.000"}
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-[#625D55] tabular-nums">
+            <div className="mt-1 font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
               MAP@11 = {singleResult.avg_precision_11pt.toFixed(4)}
             </div>
           </div>
@@ -449,16 +467,16 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
           {batchSeries.map((s, idx) => (
             <div
               key={s.label}
-              className="ux-enter rounded-xl border border-[#E6E1D6] bg-white p-4"
+              className="ux-enter rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md"
               style={{ animationDelay: `${Math.min(idx, 5) * 40}ms` }}
             >
-              <div className="truncate text-[11px] font-semibold tracking-wider text-[#625D55] uppercase">
+              <div className="truncate text-[11px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
                 {s.label}
               </div>
-              <div className="mt-1 font-mono text-2xl font-bold text-[#1F6E6C] tabular-nums">
+              <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-[var(--accent-teal-ink)] tabular-nums">
                 {s.mean_ap_11pt.toFixed(4)}
               </div>
-              <div className="mt-0.5 font-mono text-[11px] text-[#625D55] tabular-nums">
+              <div className="mt-1 font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
                 Mean AP@11 across {s.query_count} queries
               </div>
             </div>
@@ -479,45 +497,47 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
       )}
 
       {evalMode === "live_judge" && singleResult && (
-        <section className="rounded-xl border border-[#E6E1D6] bg-white p-4 sm:p-5">
+        <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="font-editorial text-base font-semibold text-[#181715]">
-                Pertinence Utilisateur Checklist (Mark Relevant Movies)
+              <h3 className="font-editorial text-base font-semibold text-[var(--ink-primary)]">
+                Pertinence Utilisateur Checklist
               </h3>
-              <p className="text-xs text-[#625D55] tabular-nums">
+              <p className="text-xs text-[var(--ink-secondary)] tabular-nums">
                 Marked relevant: {singleResult.relevant_retrieved} / Total |P|: {singleResult.total_relevant} · MAP@11: {singleResult.avg_precision_11pt.toFixed(4)}
               </p>
             </div>
           </div>
 
-          <div className="divide-y divide-[#F0ECE2] overflow-hidden rounded-lg border border-[#E6E1D6]">
+          <div className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
             {singleResult.hits.map((hit, idx) => {
               const isRel = judgedRelevant.includes(hit.doc_id);
               const row = singleResult.ranks[idx];
               return (
                 <div
                   key={hit.doc_id}
-                  className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 p-3.5 transition-colors hover:bg-[var(--bg-surface)]/70 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded bg-[#181715] px-1.5 py-0.5 font-mono text-white tabular-nums">
+                      <span className="rounded-md bg-[var(--ink-primary)] px-1.5 py-0.5 font-mono font-semibold text-[var(--bg-canvas)] tabular-nums">
                         #{idx + 1}
                       </span>
-                      <span className="font-editorial text-sm font-semibold text-[#181715]">
+                      <span className="font-editorial text-sm font-semibold text-[var(--ink-primary)]">
                         {hit.title}
                       </span>
                       {hit.year && (
-                        <span className="font-mono text-[#625D55]">({hit.year})</span>
+                        <span className="font-mono text-[var(--ink-secondary)] tabular-nums">
+                          ({hit.year})
+                        </span>
                       )}
-                      <span className="font-mono text-[#1F6E6C] tabular-nums">
+                      <span className="font-mono text-[var(--accent-teal-ink)] tabular-nums">
                         score {hit.score.toFixed(3)}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[#625D55]">{hit.snippet}</p>
+                    <p className="mt-1 text-xs text-[var(--ink-secondary)]">{hit.snippet}</p>
                     {row && (
-                      <div className="mt-1.5 flex flex-wrap gap-3 font-mono text-[11px] text-[#625D55] tabular-nums">
+                      <div className="mt-1.5 flex flex-wrap gap-3 font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
                         <span>P={row.precision.toFixed(3)}</span>
                         <span>R={row.recall.toFixed(3)}</span>
                         <span>Noise={row.noise.toFixed(3)}</span>
@@ -529,10 +549,10 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleDocJudgment(hit.doc_id)}
-                    className={`ux-press inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-semibold ${
+                    className={`ux-press inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold ${
                       isRel
-                        ? "border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800"
-                        : "border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-100"
+                        ? "border-[var(--accent-teal-border)] bg-[var(--accent-teal-soft)] text-[var(--accent-teal-ink)]"
+                        : "border-[var(--accent-ember-border)] bg-[var(--accent-ember-soft)] text-[var(--accent-ember-ink)]"
                     }`}
                   >
                     {isRel ? (
@@ -542,7 +562,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
                       </>
                     ) : (
                       <>
-                        <X className="h-3.5 w-3.5 text-rose-700" aria-hidden="true" />
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
                         Non Pertinent
                       </>
                     )}
@@ -555,33 +575,52 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
       )}
 
       {evalMode !== "cranfield_batch" && singleResult && singleResult.ranks.length > 0 && (
-        <section className="rounded-xl border border-[#E6E1D6] bg-white p-4 sm:p-5">
-          <h3 className="font-editorial mb-3 text-base font-semibold text-[#181715]">
+        <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-5">
+          <h3 className="font-editorial mb-3 text-base font-semibold text-[var(--ink-primary)]">
             Per-Rank Ch. 4 Metrics Table (TD3 Format)
           </h3>
-          <div className="max-h-80 overflow-auto rounded-lg border border-[#E6E1D6]">
+          <div className="max-h-80 overflow-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
             <table className="w-full text-left text-xs tabular-nums">
-              <thead className="sticky top-0 bg-[#FAF8F4] text-[#625D55]">
+              <thead className="sticky top-0 z-10 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]">
                 <tr>
-                  <th className="px-3 py-2">Rank</th>
-                  <th className="px-3 py-2">Doc ID</th>
-                  <th className="px-3 py-2">Pertinent</th>
-                  <th className="px-3 py-2">Precision</th>
-                  <th className="px-3 py-2">Recall</th>
-                  <th className="px-3 py-2">Noise (1-P)</th>
-                  <th className="px-3 py-2">Silence (1-R)</th>
+                  <th className="px-3 py-2 font-medium">Rank</th>
+                  <th className="px-3 py-2 font-medium">Doc ID</th>
+                  <th className="px-3 py-2 font-medium">Pertinent</th>
+                  <th className="px-3 py-2 font-medium">Precision</th>
+                  <th className="px-3 py-2 font-medium">Recall</th>
+                  <th className="px-3 py-2 font-medium">Noise (1-P)</th>
+                  <th className="px-3 py-2 font-medium">Silence (1-R)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0ECE2] font-mono">
+              <tbody className="divide-y divide-[var(--border-hairline)] font-mono">
                 {singleResult.ranks.map((r) => (
-                  <tr key={r.rank} className={r.relevant ? "bg-[#EFF7F6]" : ""}>
-                    <td className="px-3 py-1.5">{r.rank}</td>
-                    <td className="px-3 py-1.5 font-semibold text-[#181715]">{r.doc_id}</td>
-                    <td className="px-3 py-1.5">{r.relevant ? "x" : ""}</td>
-                    <td className="px-3 py-1.5">{r.precision.toFixed(4)}</td>
-                    <td className="px-3 py-1.5">{r.recall.toFixed(4)}</td>
-                    <td className="px-3 py-1.5">{r.noise.toFixed(4)}</td>
-                    <td className="px-3 py-1.5">{r.silence.toFixed(4)}</td>
+                  <tr
+                    key={r.rank}
+                    className={
+                      r.relevant
+                        ? "bg-[var(--accent-teal-soft)]"
+                        : "hover:bg-[var(--bg-surface)]/70"
+                    }
+                  >
+                    <td className="px-3 py-1.5 text-[var(--ink-secondary)]">{r.rank}</td>
+                    <td className="px-3 py-1.5 font-semibold text-[var(--ink-primary)]">
+                      {r.doc_id}
+                    </td>
+                    <td className="px-3 py-1.5 text-[var(--accent-teal-ink)]">
+                      {r.relevant ? "x" : ""}
+                    </td>
+                    <td className="px-3 py-1.5 text-[var(--ink-primary)]">
+                      {r.precision.toFixed(4)}
+                    </td>
+                    <td className="px-3 py-1.5 text-[var(--ink-primary)]">
+                      {r.recall.toFixed(4)}
+                    </td>
+                    <td className="px-3 py-1.5 text-[var(--ink-secondary)]">
+                      {r.noise.toFixed(4)}
+                    </td>
+                    <td className="px-3 py-1.5 text-[var(--ink-secondary)]">
+                      {r.silence.toFixed(4)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

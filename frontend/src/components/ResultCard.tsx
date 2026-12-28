@@ -23,7 +23,10 @@ function renderHighlightedSnippet(snippet: string, matchedTerms: string[]): Reac
 
   return parts.map((part, idx) =>
     idx % 2 === 1 ? (
-      <mark key={idx} className="rounded bg-[#FEF3C7] px-0.5 text-[#181715]">
+      <mark
+        key={idx}
+        className="rounded bg-[var(--accent-amber-soft)] px-0.5 text-[var(--ink-primary)] ring-1 ring-[var(--accent-amber)]/30"
+      >
         {part}
       </mark>
     ) : (
@@ -42,51 +45,57 @@ export const ResultCard: React.FC<ResultCardProps> = ({
 }) => {
   const meterColor =
     model === "vsm"
-      ? "bg-[#1F6E6C]"
+      ? "bg-[var(--accent-teal)]"
       : model === "fuzzy"
-      ? "bg-[#B9781A]"
-      : "bg-[#C84B31]";
+      ? "bg-[var(--accent-amber)]"
+      : "bg-[var(--accent-ember)]";
+
+  const scoreTextClass =
+    model === "vsm"
+      ? "text-[var(--accent-teal-ink)]"
+      : model === "fuzzy"
+      ? "text-[var(--accent-amber)]"
+      : "text-[var(--accent-ember-ink)]";
+
   const scorePct = Math.max(0, Math.min(100, hit.score * 100));
 
   return (
     <article
-      className="ux-card ux-enter rounded-xl border border-[#E6E1D6] bg-white p-4 hover:border-[#CFC7B8]"
+      className="ux-card ux-enter group relative overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 backdrop-blur-md hover:border-[var(--border-strong)]"
       style={{ animationDelay: `${Math.min(Math.max(rank - 1, 0), 7) * 35}ms` }}
     >
+      {/* Subtle top sheen on hover */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--ink-primary)]/20 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+      />
+
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
             <span
-              className={`rounded px-1.5 py-0.5 font-mono font-semibold tabular-nums ${
+              className={`rounded-md px-1.5 py-0.5 font-mono font-semibold tabular-nums ${
                 ranked
-                  ? "bg-[#181715] text-white"
-                  : "border border-[#C84B31]/30 bg-[#FDF0ED] text-[#8F2E1A]"
+                  ? "bg-[var(--ink-primary)] text-[var(--bg-canvas)]"
+                  : "border border-[var(--accent-ember-border)] bg-[var(--accent-ember-soft)] text-[var(--accent-ember-ink)]"
               }`}
             >
               {ranked ? `#${rank}` : "Unranked"}
             </span>
-            <span className="font-mono text-[#625D55]">{hit.doc_id}</span>
+            <span className="font-mono text-[var(--ink-secondary)]">{hit.doc_id}</span>
             {hit.year && (
-              <span className="rounded border border-[#E6E1D6] bg-[#FAF8F4] px-1.5 py-0.5 font-mono text-[#625D55]">
+              <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[var(--ink-secondary)] tabular-nums">
                 {hit.year}
               </span>
             )}
           </div>
-          <h3 className="font-editorial mt-2 text-base leading-snug font-semibold text-[#181715]">
+          <h3 className="font-editorial mt-2 text-base leading-snug font-semibold text-[var(--ink-primary)]">
             {hit.title}
           </h3>
         </div>
 
         <div className="shrink-0 text-right font-mono tabular-nums">
-          <div
-            className={`text-xs font-semibold ${
-              model === "vsm"
-                ? "text-[#1F6E6C]"
-                : model === "fuzzy"
-                ? "text-[#8C580D]"
-                : "text-[#C84B31]"
-            }`}
-          >
+          <div className={`text-xs font-semibold ${scoreTextClass}`}>
             {model === "vsm"
               ? `SIM ${hit.score.toFixed(4)}`
               : model === "fuzzy"
@@ -94,7 +103,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
               : "RSV 1"}
           </div>
           {hit.angle_deg !== null && (
-            <span className="mt-1 inline-block rounded border border-[#E6E1D6] bg-[#FAF8F4] px-1.5 py-0.5 text-[11px] text-[#181715]">
+            <span className="mt-1 inline-block rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[10.5px] text-[var(--ink-primary)]">
               {hit.angle_deg.toFixed(1)}°
             </span>
           )}
@@ -102,7 +111,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
       </div>
 
       {ranked && (
-        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
+        <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
           <div
             className={`ux-meter h-full rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${meterColor}`}
             style={{ width: `${scorePct}%` }}
@@ -115,7 +124,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           {hit.genres.slice(0, 4).map((g) => (
             <span
               key={g}
-              className="rounded border border-[#E6E1D6] bg-[#FAF8F4] px-1.5 py-0.5 text-[11px] font-medium text-[#625D55]"
+              className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--ink-secondary)]"
             >
               {g}
             </span>
@@ -123,24 +132,24 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         </div>
       )}
 
-      <p className="mt-2.5 text-xs leading-relaxed text-[#43403A]">
+      <p className="mt-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
         {renderHighlightedSnippet(hit.snippet, hit.matched_terms)}
       </p>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0ECE2] pt-2.5">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5">
         <button
           type="button"
           onClick={() => onExplain(hit.doc_id, model, hit.title)}
-          className="ux-press min-h-[34px] rounded-md border border-[#E6E1D6] bg-[#FAF8F4] px-2.5 py-1 text-xs font-semibold text-[#181715] hover:border-[#1F6E6C] hover:text-[#1F6E6C] focus-visible:outline-2 focus-visible:outline-[#C84B31]"
+          className="ux-press min-h-[32px] rounded-md border border-transparent px-2 py-1 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-teal-border)] hover:bg-[var(--accent-teal-soft)] hover:text-[var(--accent-teal-ink)] focus-visible:outline-2 focus-visible:outline-[var(--accent-ember)]"
         >
           Explain Score →
         </button>
         <button
           type="button"
           onClick={() => onInspectDoc(hit.doc_id)}
-          className="ux-press min-h-[34px] rounded-md px-2.5 py-1 text-xs font-medium text-[#625D55] hover:bg-[#F6F4EF] hover:text-[#181715] focus-visible:outline-2 focus-visible:outline-[#C84B31]"
+          className="ux-press min-h-[32px] rounded-md px-2 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-ember)]"
         >
-          Inspect Doc
+          Inspect
         </button>
       </div>
     </article>

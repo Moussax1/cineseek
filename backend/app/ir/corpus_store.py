@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass, field
 import json
 from pathlib import Path
+from time import perf_counter
 
 from backend.app.ir.indexer import DocumentRecord, InvertedIndex, build_index
-from backend.app.ir.preprocessing import IndexConfig
+from backend.app.ir.preprocessing import IndexConfig, flush_pos_cache
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATA_DIR = PROJECT_ROOT / "data"
@@ -35,6 +37,10 @@ class CorpusStore:
         self.config: IndexConfig = IndexConfig(use_stopwords=True, normalization="porter")
         self.index: InvertedIndex | None = None
         self.batch_cache: dict[tuple, list] = {}
+        self._index_cache: OrderedDict[tuple[str, bool, float | None, str], InvertedIndex] = (
+            OrderedDict()
+        )
+        self._max_index_cache: int = 16
         self._loaded: bool = False
 
     def load_initial(self) -> None:
@@ -119,19 +125,45 @@ class CorpusStore:
         assert self.index is not None
         return self.index
 
+    def _cache_key(
+        self, corpus_id: str, config: IndexConfig
+    ) -> tuple[str, bool, float | None, str]:
+        return (corpus_id, config.use_stopwords, config.max_df_ratio, config.normalization)
+
+    def _invalidate_corpus(self, corpus_id: str) -> None:
+        stale_keys = [k for k in self._index_cache if k[0] == corpus_id]
+        for k in stale_keys:
+            self._index_cache.pop(k, None)
+
+    def _get_or_build_index(self, corpus_id: str, config: IndexConfig) -> InvertedIndex:
+        t0 = perf_counter()
+        key = self._cache_key(corpus_id, config)
+        cached = self._index_cache.get(key)
+        if cached is not None:
+            self._index_cache.move_to_end(key)
+            cached.build_ms = round((perf_counter() - t0) * 1000, 2)
+            return cached
+        idx = build_index(self.corpora[corpus_id].docs, config)
+        if config.normalization == "lemmatize":
+            flush_pos_cache()
+        self._index_cache[key] = idx
+        while len(self._index_cache) > self._max_index_cache:
+            self._index_cache.popitem(last=False)
+        return idx
+
     def select_corpus(self, corpus_id: str, config: IndexConfig | None = None) -> InvertedIndex:
         if corpus_id not in self.corpora:
             raise KeyError(f"Unknown corpus '{corpus_id}'.")
         self.active_id = corpus_id
         if config is not None:
             self.config = config
-        self.index = build_index(self.corpora[corpus_id].docs, self.config)
+        self.index = self._get_or_build_index(corpus_id, self.config)
         return self.index
 
     def rebuild(self, config: IndexConfig) -> InvertedIndex:
         self.ensure_loaded()
         self.config = config
-        self.index = build_index(self.corpora[self.active_id].docs, self.config)
+        self.index = self._get_or_build_index(self.active_id, self.config)
         return self.index
 
     def set_custom_corpus(self, docs: list[DocumentRecord]) -> InvertedIndex:
@@ -141,6 +173,7 @@ class CorpusStore:
             name="Custom Uploaded Corpus (.txt)",
             docs=docs,
         )
+        self._invalidate_corpus("custom")
         return self.select_corpus("custom", self.config)
 
     def add_cineseek_film(self, doc: DocumentRecord) -> InvertedIndex:
@@ -173,6 +206,7 @@ class CorpusStore:
             json.dumps(user_rows, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+        self._invalidate_corpus("cineseek")
         return self.select_corpus("cineseek", self.config)
 
     def get_facets(self) -> dict:
