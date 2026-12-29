@@ -52,7 +52,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
   docCount,
   facets,
 }) => {
-  const [query, setQuery] = useState("time travel AND paradox");
+  const [query, setQuery] = useState("robot stranded planet");
   const [modelMode, setModelMode] = useState<RetrievalModel>("vsm");
   const [implicitOp, setImplicitOp] = useState<ImplicitOp>("AND");
   const [yearMin, setYearMin] = useState<string>("");
@@ -94,14 +94,14 @@ export const SearchTab: React.FC<SearchTabProps> = ({
     setResults(null);
     setError(null);
     if (activeCorpusId === "cineseek") {
-      setQuery("time travel AND paradox");
+      setQuery("robot stranded planet");
     }
   }, [activeCorpusId]);
 
   useEffect(() => {
     if (!didAutoRunRef.current && activeCorpusId === "cineseek" && docCount > 0) {
       didAutoRunRef.current = true;
-      void executeSearch("time travel AND paradox");
+      void executeSearch("robot stranded planet");
     }
   }, [activeCorpusId, docCount]);
 
@@ -508,7 +508,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
             Ready to query the archive
           </p>
           <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-            Run a search or choose a preset above to inspect Strict Boolean, VSM Cosine, and Fuzzy Boolean side by side.
+            Run a search or choose a preset above.
           </p>
         </div>
       )}

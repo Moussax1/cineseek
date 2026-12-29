@@ -10,7 +10,7 @@ Projet réalisé pour le module **Techniques d'indexation et de référencement*
 
 - **Search :** moteur vectoriel (cosinus TF-IDF) par défaut, avec modes booléen strict et booléen flou optionnels (`AND`, `OR`, `NOT`, parenthèses), filtres par année et par genre, et explication détaillée des scores.
 - **Index Lab :** prétraitement étape par étape, dictionnaire, index inversé et matrice documents-termes pour les petits corpus.
-- **Evaluate :** précision, rappel, bruit, silence et courbes à 11 points sur Cranfield, ou jugement en direct sur les films. Export en CSV et en PNG (300 DPI).
+- **Evaluate :** précision, rappel, bruit, silence et courbe à 11 points à partir de vos jugements. Export en CSV et en PNG (300 DPI).
 - **Import :** ajout d'un film depuis un lien ou un identifiant IMDb, ou chargement de fichiers `.txt`.
 
 ## Installation
@@ -75,7 +75,7 @@ Le prétraitement comprend la mise en minuscules, la suppression des accents et 
 | Corpus | Contenu | Usage |
 | --- | --- | --- |
 | `cineseek` | 5 000 synopsis de films (1980 à 2026), plus les films importés | Recherche |
-| `cranfield` | 1 400 documents, 225 requêtes, 1 612 jugements de pertinence | Évaluation |
+| `cranfield` | 1 400 documents, 225 requêtes, 1 612 jugements de pertinence | Tests automatiques |
 | `td_revision` | 4 documents d'exercice | Vérification des calculs |
 
 Sources : Wikipedia Movie Plots, jeux de données Hugging Face (`Jgmorenof/PLOTS` ou `yashassnadig/wikimovies`) et Cranfield via `ir-datasets`. Le script [`scripts/prepare_data.py`](scripts/prepare_data.py) reconstruit les corpus et remplace les fichiers existants.
