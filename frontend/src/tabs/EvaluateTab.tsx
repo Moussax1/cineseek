@@ -1,10 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Check, Download, X } from "lucide-react";
 import { api } from "../api/client";
 import type {
   BatchSeries,
-  EvalQueryItem,
-  ImplicitOp,
   IndexConfig,
   RetrievalModel,
   SingleEvalAPIResponse,
@@ -16,43 +14,18 @@ interface EvaluateTabProps {
   config: IndexConfig;
 }
 
-type EvalMode = "live_judge" | "cranfield_single" | "cranfield_batch";
-
 export const EvaluateTab: React.FC<EvaluateTabProps> = ({
   activeCorpusId,
-  config,
 }) => {
-  const [evalMode, setEvalMode] = useState<EvalMode>(
-    activeCorpusId === "cranfield" ? "cranfield_single" : "live_judge"
-  );
   const [model, setModel] = useState<RetrievalModel>("vsm");
-  const [implicitOp, setImplicitOp] = useState<ImplicitOp>("OR");
 
   const [liveQuery, setLiveQuery] = useState("robot stranded planet");
   const [judgedRelevant, setJudgedRelevant] = useState<string[]>([]);
   const [totalRelOverride, setTotalRelOverride] = useState<string>("");
 
-  const [cranQueries, setCranQueries] = useState<EvalQueryItem[]>([]);
-  const [selectedQueryId, setSelectedQueryId] = useState<string>("1");
-
-  const [batchKind, setBatchKind] = useState<"models" | "normalizers">("models");
-  const [batchModel, setBatchModel] = useState<"vsm" | "fuzzy">("vsm");
-  const [queryLimit, setQueryLimit] = useState<string>("50");
-
   const [singleResult, setSingleResult] = useState<SingleEvalAPIResponse | null>(null);
-  const [batchSeries, setBatchSeries] = useState<BatchSeries[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    void api
-      .listEvalQueries()
-      .then((qs) => {
-        setCranQueries(qs);
-        if (qs.length > 0) setSelectedQueryId(qs[0].query_id);
-      })
-      .catch(() => setCranQueries([]));
-  }, []);
 
   const runLiveJudge = async (nextRelevant?: string[], overrideVal?: string) => {
     const q = liveQuery.trim();
@@ -76,7 +49,6 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
         total_relevant_override: parsedOv,
       });
       setSingleResult(res);
-      setBatchSeries([]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Evaluation failed.");
     } finally {
@@ -92,59 +64,16 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
     void runLiveJudge(next);
   };
 
-  const runCranfieldSingle = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api.evalSingle({
-        query_id: selectedQueryId,
-        model,
-        implicit_op: implicitOp,
-        top_k: 50,
-      });
-      setSingleResult(res);
-      setBatchSeries([]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Cranfield evaluation failed.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const runCranfieldBatch = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const lim = queryLimit === "all" ? null : Number(queryLimit);
-      const res = await api.evalBatch({
-        mode: batchKind,
-        model: batchModel,
-        query_limit: lim,
-        top_k: 100,
-        implicit_op: implicitOp,
-      });
-      setBatchSeries(res.series);
-      setSingleResult(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Batch evaluation failed.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const activeSeriesForChart: BatchSeries[] =
-    evalMode === "cranfield_batch"
-      ? batchSeries
-      : singleResult
-      ? [
-          {
-            label: `${model.toUpperCase()} (11-pt Interpolated)`,
-            query_count: 1,
-            interpolated_11pt: singleResult.interpolated_11pt,
-            mean_ap_11pt: singleResult.avg_precision_11pt,
-          },
-        ]
-      : [];
+  const activeSeriesForChart: BatchSeries[] = singleResult
+    ? [
+        {
+          label: `${model.toUpperCase()} (11-pt Interpolated)`,
+          query_count: 1,
+          interpolated_11pt: singleResult.interpolated_11pt,
+          mean_ap_11pt: singleResult.avg_precision_11pt,
+        },
+      ]
+    : [];
 
   const handleExportCsv = () => {
     const singlePayload = singleResult
@@ -168,12 +97,9 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
 
   const handleExportPng = () => {
     void api.exportPng({
-      title:
-        evalMode === "cranfield_batch"
-          ? `Cranfield Mean 11-pt P-R (${batchKind})`
-          : `Precision-Recall Curve: ${singleResult?.query_text.slice(0, 48) ?? ""}`,
+      title: `Precision-Recall Curve: ${singleResult?.query_text.slice(0, 48) ?? ""}`,
       series: activeSeriesForChart,
-      raw_curve: evalMode !== "cranfield_batch" ? singleResult?.raw_curve : null,
+      raw_curve: singleResult?.raw_curve ?? null,
     });
   };
 
@@ -186,39 +112,16 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
     <div className="space-y-5">
       <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div
-            className="flex flex-wrap gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5"
-            role="tablist"
-            aria-label="Evaluation mode"
-          >
-            {(
-              [
-                { id: "live_judge", label: "Live CineSeek Judge" },
-                { id: "cranfield_single", label: "Cranfield Single" },
-                { id: "cranfield_batch", label: "Cranfield Batch" },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={evalMode === tab.id}
-                onClick={() => {
-                  setEvalMode(tab.id);
-                  setError(null);
-                }}
-                className={`ux-press rounded-full px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)] ${
-                  evalMode === tab.id
-                    ? "bg-[var(--accent-ember)] text-[var(--ink-on-ember)]"
-                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div>
+            <h2 className="font-editorial text-base font-semibold text-[var(--ink-primary)]">
+              Live Pertinence Utilisateur Judge
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Ch. 1 Sec. 4 and Ch. 4: Query the active corpus ({activeCorpusId}), mark each document Pertinent or Non Pertinent, and watch Precision, Recall, Noise, Silence, and the 11-point interpolated PR curve update live.
+            </p>
           </div>
 
-          {(singleResult || batchSeries.length > 0) && (
+          {singleResult && (
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -240,149 +143,48 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
           )}
         </div>
 
-        {evalMode === "live_judge" && (
-          <div className="mt-4 space-y-3 border-t border-[var(--border-hairline)] pt-4">
-            <p className="text-xs text-[var(--ink-secondary)]">
-              Ch. 1 Sec. 4 and Ch. 4: Query the active corpus ({activeCorpusId}), mark each movie Pertinent or Non Pertinent, and watch Precision, Recall, Noise, Silence, and the 11-point interpolated PR curve update live.
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="text"
-                value={liveQuery}
-                onChange={(e) => setLiveQuery(e.target.value)}
-                aria-label="Live evaluation query"
-                className="min-h-[42px] min-w-[240px] flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
-              />
-              <select
-                value={model}
-                onChange={(e) => setModel(e.target.value as RetrievalModel)}
-                aria-label="Model for live judge"
-                className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
-              >
-                <option value="vsm">VSM (TF-IDF Cosine)</option>
-                <option value="fuzzy">Fuzzy Boolean</option>
-                <option value="boolean">Strict Boolean</option>
-              </select>
-              <input
-                type="number"
-                min={0}
-                value={totalRelOverride}
-                onChange={(e) => {
-                  setTotalRelOverride(e.target.value);
-                  if (singleResult) void runLiveJudge(judgedRelevant, e.target.value);
-                }}
-                placeholder="Total |P| (optional)"
-                aria-label="Total relevant documents override"
-                className="min-h-[42px] w-40 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 font-mono text-xs text-[var(--ink-primary)] tabular-nums focus:border-[var(--accent-ember)] focus:outline-none"
-              />
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => {
-                  setJudgedRelevant([]);
-                  void runLiveJudge([]);
-                }}
-                className="ux-press min-h-[42px] rounded-xl bg-[var(--accent-ember)] px-4 text-xs font-semibold text-[var(--ink-on-ember)] hover:brightness-105 disabled:opacity-60"
-              >
-                {loading ? "Running..." : "Evaluate Query"}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {evalMode === "cranfield_single" && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-4">
-            <select
-              value={selectedQueryId}
-              onChange={(e) => setSelectedQueryId(e.target.value)}
-              aria-label="Select Cranfield query"
-              className="min-h-[42px] max-w-xl flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
-            >
-              {cranQueries.map((q) => (
-                <option key={q.query_id} value={q.query_id}>
-                  Q{q.query_id} (|P|={q.relevant_count}): {q.text.slice(0, 95)}
-                </option>
-              ))}
-            </select>
-            <select
-              value={model}
-              onChange={(e) => setModel(e.target.value as RetrievalModel)}
-              aria-label="Model for Cranfield single query"
-              className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
-            >
-              <option value="vsm">VSM (TF-IDF Cosine)</option>
-              <option value="fuzzy">Fuzzy Boolean</option>
-              <option value="boolean">Strict Boolean</option>
-            </select>
-            <select
-              value={implicitOp}
-              onChange={(e) => setImplicitOp(e.target.value as ImplicitOp)}
-              aria-label="Implicit operator"
-              className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 font-mono text-xs text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
-            >
-              <option value="OR">Implicit OR</option>
-              <option value="AND">Implicit AND</option>
-            </select>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => void runCranfieldSingle()}
-              className="ux-press min-h-[42px] rounded-xl bg-[var(--accent-ember)] px-4 text-xs font-semibold text-[var(--ink-on-ember)] hover:brightness-105 disabled:opacity-60"
-            >
-              {loading ? "Running..." : "Evaluate"}
-            </button>
-          </div>
-        )}
-
-        {evalMode === "cranfield_batch" && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-4">
-            <select
-              value={batchKind}
-              onChange={(e) => setBatchKind(e.target.value as "models" | "normalizers")}
-              aria-label="Batch comparison axis"
-              className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
-            >
-              <option value="models">Compare Models (VSM vs Fuzzy vs Strict Boolean)</option>
-              <option value="normalizers">Compare Normalizers (None vs Porter vs Lemma)</option>
-            </select>
-
-            {batchKind === "normalizers" && (
-              <select
-                value={batchModel}
-                onChange={(e) => setBatchModel(e.target.value as "vsm" | "fuzzy")}
-                aria-label="Model for normalizer comparison"
-                className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
-              >
-                <option value="vsm">Using VSM</option>
-                <option value="fuzzy">Using Fuzzy Boolean</option>
-              </select>
-            )}
-
-            <select
-              value={queryLimit}
-              onChange={(e) => setQueryLimit(e.target.value)}
-              aria-label="Query sample size"
-              className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
-            >
-              <option value="25">First 25 Queries (Fast)</option>
-              <option value="50">First 50 Queries</option>
-              <option value="all">All 225 Cranfield Queries</option>
-            </select>
-
-            <span className="text-xs text-[var(--ink-secondary)]">
-              Stopwords: {config.use_stopwords ? "On" : "Off"} · Boolean Implicit: OR
-            </span>
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => void runCranfieldBatch()}
-              className="ux-press min-h-[42px] rounded-xl bg-[var(--accent-ember)] px-4 text-xs font-semibold text-[var(--ink-on-ember)] hover:brightness-105 disabled:opacity-60"
-            >
-              {loading ? "Benchmarking..." : "Run Batch Evaluation"}
-            </button>
-          </div>
-        )}
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-4">
+          <input
+            type="text"
+            value={liveQuery}
+            onChange={(e) => setLiveQuery(e.target.value)}
+            aria-label="Live evaluation query"
+            className="min-h-[42px] min-w-[240px] flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
+          />
+          <select
+            value={model}
+            onChange={(e) => setModel(e.target.value as RetrievalModel)}
+            aria-label="Model for live judge"
+            className="min-h-[42px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none"
+          >
+            <option value="vsm">VSM (TF-IDF Cosine)</option>
+            <option value="fuzzy">Fuzzy Boolean</option>
+            <option value="boolean">Strict Boolean</option>
+          </select>
+          <input
+            type="number"
+            min={0}
+            value={totalRelOverride}
+            onChange={(e) => {
+              setTotalRelOverride(e.target.value);
+              if (singleResult) void runLiveJudge(judgedRelevant, e.target.value);
+            }}
+            placeholder="Total |P| (optional)"
+            aria-label="Total relevant documents override"
+            className="min-h-[42px] w-40 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 font-mono text-xs text-[var(--ink-primary)] tabular-nums focus:border-[var(--accent-ember)] focus:outline-none"
+          />
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => {
+              setJudgedRelevant([]);
+              void runLiveJudge([]);
+            }}
+            className="ux-press min-h-[42px] rounded-xl bg-[var(--accent-ember)] px-4 text-xs font-semibold text-[var(--ink-on-ember)] hover:brightness-105 disabled:opacity-60"
+          >
+            {loading ? "Running..." : "Evaluate Query"}
+          </button>
+        </div>
       </section>
 
       {error && (
@@ -392,7 +194,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
       )}
 
       {/* 4-Tile Bento KPI Strip */}
-      {evalMode !== "cranfield_batch" && singleResult && (
+      {singleResult && (
         <section
           aria-label="Evaluation KPIs"
           className="grid grid-cols-2 gap-3 sm:grid-cols-4"
@@ -459,44 +261,15 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
         </section>
       )}
 
-      {evalMode === "cranfield_batch" && batchSeries.length > 0 && (
-        <section
-          aria-label="Batch MAP@11 KPIs"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-        >
-          {batchSeries.map((s, idx) => (
-            <div
-              key={s.label}
-              className="ux-enter rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md"
-              style={{ animationDelay: `${Math.min(idx, 5) * 40}ms` }}
-            >
-              <div className="truncate text-[11px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
-                {s.label}
-              </div>
-              <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-[var(--accent-teal-ink)] tabular-nums">
-                {s.mean_ap_11pt.toFixed(4)}
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
-                Mean AP@11 across {s.query_count} queries
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
-
       {activeSeriesForChart.length > 0 && (
         <PRChart
-          title={
-            evalMode === "cranfield_batch"
-              ? `Cranfield Mean 11-Point Interpolated P-R (${batchKind})`
-              : `11-Point Interpolated Precision-Recall: "${singleResult?.query_text}"`
-          }
+          title={`11-Point Interpolated Precision-Recall: "${singleResult?.query_text}"`}
           series={activeSeriesForChart}
-          rawCurve={evalMode !== "cranfield_batch" ? singleResult?.raw_curve : undefined}
+          rawCurve={singleResult?.raw_curve}
         />
       )}
 
-      {evalMode === "live_judge" && singleResult && (
+      {singleResult && (
         <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -574,7 +347,7 @@ export const EvaluateTab: React.FC<EvaluateTabProps> = ({
         </section>
       )}
 
-      {evalMode !== "cranfield_batch" && singleResult && singleResult.ranks.length > 0 && (
+      {singleResult && singleResult.ranks.length > 0 && (
         <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-5">
           <h3 className="font-editorial mb-3 text-base font-semibold text-[var(--ink-primary)]">
             Per-Rank Ch. 4 Metrics Table (TD3 Format)

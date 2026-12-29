@@ -53,7 +53,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
   facets,
 }) => {
   const [query, setQuery] = useState("time travel AND paradox");
-  const [modelMode, setModelMode] = useState<RetrievalModel | "all">("all");
+  const [modelMode, setModelMode] = useState<RetrievalModel>("vsm");
   const [implicitOp, setImplicitOp] = useState<ImplicitOp>("AND");
   const [yearMin, setYearMin] = useState<string>("");
   const [yearMax, setYearMax] = useState<string>("");
@@ -93,11 +93,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
     setAstExpanded(false);
     setResults(null);
     setError(null);
-    if (activeCorpusId === "td_revision") {
-      setQuery("store OR huge");
-    } else if (activeCorpusId === "cranfield") {
-      setQuery("wing supersonic boundary layer");
-    } else if (activeCorpusId === "cineseek") {
+    if (activeCorpusId === "cineseek") {
       setQuery("time travel AND paradox");
     }
   }, [activeCorpusId]);
@@ -210,8 +206,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
     );
   };
 
-  const visibleModels: RetrievalModel[] =
-    modelMode === "all" ? ["vsm", "fuzzy", "boolean"] : [modelMode];
+  const visibleModels: RetrievalModel[] = [modelMode];
 
   const vsmHits = results?.vsm?.hits ?? [];
   const activeFilterCount =
@@ -241,26 +236,28 @@ export const SearchTab: React.FC<SearchTabProps> = ({
               aria-label="Search query"
               className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/70 focus:outline-none"
             />
-            <div
-              className="hidden items-center gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5 sm:flex"
-              role="group"
-              aria-label="Implicit Boolean operator"
-            >
-              {(["AND", "OR"] as const).map((op) => (
-                <button
-                  key={op}
-                  type="button"
-                  onClick={() => setImplicitOp(op)}
-                  className={`min-h-[24px] rounded-full px-2.5 font-mono text-[10.5px] font-bold transition-colors ${
-                    implicitOp === op
-                      ? "bg-[var(--ink-primary)] text-[var(--bg-canvas)]"
-                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                  }`}
-                >
-                  {op}
-                </button>
-              ))}
-            </div>
+            {(modelMode === "boolean" || modelMode === "fuzzy") && (
+              <div
+                className="hidden items-center gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5 sm:flex"
+                role="group"
+                aria-label="Implicit Boolean operator"
+              >
+                {(["AND", "OR"] as const).map((op) => (
+                  <button
+                    key={op}
+                    type="button"
+                    onClick={() => setImplicitOp(op)}
+                    className={`min-h-[24px] rounded-full px-2.5 font-mono text-[10.5px] font-bold transition-colors ${
+                      implicitOp === op
+                        ? "bg-[var(--ink-primary)] text-[var(--bg-canvas)]"
+                        : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    {op}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <button
@@ -280,7 +277,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
               role="group"
               aria-label="Retrieval model view"
             >
-              {(["all", "vsm", "fuzzy", "boolean"] as const).map((m) => (
+              {(["vsm", "fuzzy", "boolean"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
@@ -291,33 +288,29 @@ export const SearchTab: React.FC<SearchTabProps> = ({
                       : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
-                  {m === "all"
-                    ? "Compare All"
-                    : m === "vsm"
-                    ? "VSM"
-                    : m === "fuzzy"
-                    ? "Fuzzy"
-                    : "Boolean"}
+                  {m === "vsm" ? "VSM" : m === "fuzzy" ? "Fuzzy" : "Boolean"}
                 </button>
               ))}
             </div>
 
-            <div className="flex items-center gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5 sm:hidden">
-              {(["AND", "OR"] as const).map((op) => (
-                <button
-                  key={op}
-                  type="button"
-                  onClick={() => setImplicitOp(op)}
-                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-bold ${
-                    implicitOp === op
-                      ? "bg-[var(--ink-primary)] text-[var(--bg-canvas)]"
-                      : "text-[var(--ink-secondary)]"
-                  }`}
-                >
-                  {op}
-                </button>
-              ))}
-            </div>
+            {(modelMode === "boolean" || modelMode === "fuzzy") && (
+              <div className="flex items-center gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5 sm:hidden">
+                {(["AND", "OR"] as const).map((op) => (
+                  <button
+                    key={op}
+                    type="button"
+                    onClick={() => setImplicitOp(op)}
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-bold ${
+                      implicitOp === op
+                        ? "bg-[var(--ink-primary)] text-[var(--bg-canvas)]"
+                        : "text-[var(--ink-secondary)]"
+                    }`}
+                  >
+                    {op}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {facets.genres.length > 0 && (

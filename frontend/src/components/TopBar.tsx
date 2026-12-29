@@ -58,7 +58,8 @@ export const TopBar: React.FC<TopBarProps> = ({
     { id: "lemmatize", label: "Lemma" },
   ];
 
-  const activeCorpus = corpora.find((c) => c.id === activeCorpusId);
+  const visibleCorpora = corpora.filter((c) => c.id === "cineseek" || c.id === "custom");
+  const activeCorpus = visibleCorpora.find((c) => c.id === activeCorpusId) ?? corpora.find((c) => c.id === activeCorpusId);
   const activeCorpusName = activeCorpus ? activeCorpus.name : activeCorpusId;
   const activeNormLabel =
     norms.find((n) => n.id === config.normalization)?.label ?? config.normalization;
@@ -114,7 +115,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 type="button"
                 aria-current={active ? "page" : undefined}
                 onClick={() => onTabChange(tab.id)}
-                className={`ux-press rounded-full px-3.5 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)] ${
+                className={`ux-press whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)] ${
                   active
                     ? "bg-[var(--accent-ember)] text-[var(--ink-on-ember)]"
                     : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -135,7 +136,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               aria-expanded={popoverOpen}
               aria-haspopup="dialog"
               aria-controls="pipeline-corpus-popover"
-              className="ux-press inline-flex h-8 max-w-[260px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)] sm:max-w-none"
+              className="ux-press inline-flex h-8 min-w-0 max-w-[260px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-left text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ember)] sm:max-w-[380px]"
             >
               {busy ? (
                 <Loader2
@@ -148,7 +149,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   aria-hidden="true"
                 />
               )}
-              <span className="truncate font-mono text-[11px] tabular-nums">
+              <span className="min-w-0 flex-1 truncate text-left font-mono text-[11px] tabular-nums">
                 {busy
                   ? "Indexing..."
                   : `${activeCorpusName} (${docCount.toLocaleString()}) · ${activeNormLabel} · ${Math.round(buildMs)}ms`}
@@ -191,7 +192,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                     onChange={(e) => onSelectCorpus(e.target.value)}
                     className="h-9 w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-ember)] focus:outline-none disabled:opacity-60"
                   >
-                    {corpora.map((c) => (
+                    {visibleCorpora.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name} ({c.doc_count.toLocaleString()})
                       </option>

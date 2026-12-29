@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { ExplainNode, ExplainResponse } from "../types/ir";
 
@@ -87,10 +88,10 @@ export const ExplainDrawer: React.FC<ExplainDrawerProps> = ({
       ? `RSV_boolean(D, q) in {0, 1} = ${data.score.toFixed(0)}`
       : "";
 
-  return (
+  return createPortal(
     <div
       aria-hidden={!open}
-      className={`fixed inset-0 z-50 flex justify-end transition-[visibility] ${
+      className={`fixed inset-0 z-[60] flex justify-end transition-[visibility] ${
         open
           ? "visible pointer-events-auto duration-250"
           : "invisible pointer-events-none duration-120"
@@ -109,7 +110,7 @@ export const ExplainDrawer: React.FC<ExplainDrawerProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Score X-Ray Explanation"
-        className={`relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-popover)] shadow-[var(--shadow-popover)] backdrop-blur-md transition-transform will-change-transform ${
+        className={`relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-canvas)] shadow-[var(--shadow-popover)] transition-transform will-change-transform ${
           open
             ? "translate-x-0 duration-260 ease-[cubic-bezier(0.16,1,0.3,1)]"
             : "translate-x-full duration-120 ease-[cubic-bezier(0.7,0,0.84,0)]"
@@ -298,6 +299,7 @@ export const ExplainDrawer: React.FC<ExplainDrawerProps> = ({
           )}
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 };

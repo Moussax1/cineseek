@@ -1,6 +1,6 @@
 # CineSeek
 
-Mini-système de recherche d'information sur des synopsis de films en anglais. CineSeek compare trois modèles de recherche (booléen strict, booléen flou et vectoriel), explique chaque score et mesure la qualité des résultats.
+Mini-système de recherche d'information sur des synopsis de films en anglais. CineSeek indexe les documents, construit un fichier inversé, traite la requête et retourne les documents pertinents, classés par le modèle vectoriel.
 
 Projet réalisé pour le module **Techniques d'indexation et de référencement**.
 
@@ -8,7 +8,7 @@ Projet réalisé pour le module **Techniques d'indexation et de référencement*
 
 ## Fonctionnalités
 
-- **Search :** requêtes libres ou booléennes (`AND`, `OR`, `NOT`, parenthèses), comparaison des trois modèles, filtres par année et par genre, explication détaillée des scores.
+- **Search :** moteur vectoriel (cosinus TF-IDF) par défaut, avec modes booléen strict et booléen flou optionnels (`AND`, `OR`, `NOT`, parenthèses), filtres par année et par genre, et explication détaillée des scores.
 - **Index Lab :** prétraitement étape par étape, dictionnaire, index inversé et matrice documents-termes pour les petits corpus.
 - **Evaluate :** précision, rappel, bruit, silence et courbes à 11 points sur Cranfield, ou jugement en direct sur les films. Export en CSV et en PNG (300 DPI).
 - **Import :** ajout d'un film depuis un lien ou un identifiant IMDb, ou chargement de fichiers `.txt`.
@@ -69,18 +69,6 @@ Le modèle vectoriel ignore les opérateurs. Avec `NOT`, le booléen strict excl
 | Vectoriel | Cosinus entre vecteurs TF-IDF, avec idf = log10(N / df) | Oui |
 
 Le prétraitement comprend la mise en minuscules, la suppression des accents et des mots vides, puis la racinisation de Porter (par défaut) ou la lemmatisation WordNet.
-
-## Résultats
-
-Mesures sur les 225 requêtes Cranfield, avec Porter, les 100 premiers résultats et `OR` implicite :
-
-| Modèle | MAP@11 | Précision à 10 | Rappel à 100 |
-| --- | ---: | ---: | ---: |
-| Vectoriel | 0,308 | 0,235 | 0,751 |
-| Booléen flou | 0,133 | 0,111 | 0,613 |
-| Booléen strict | 0,011 | 0,010 | 0,117 |
-
-MAP@11 est la moyenne de la précision interpolée à 11 points. Le booléen strict ne classe pas ses résultats, ce qui explique son score. Pour retrouver les valeurs de MAP@11 : onglet **Evaluate**, puis **Cranfield Batch** avec les 225 requêtes.
 
 ## Corpus
 
